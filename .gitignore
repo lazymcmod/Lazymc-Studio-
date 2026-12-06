@@ -1,0 +1,8 @@
+# desktop build output (desktop\build.ps1)
+desktop/build/
+bin/
+obj/
+*.user
+.vs/
+desktop/art/icon-preview.png
+
