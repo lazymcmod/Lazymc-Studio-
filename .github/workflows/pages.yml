@@ -1,0 +1,39 @@
+# Publishes the offline web app to GitHub Pages (https://lazymcmod.github.io/Lazymc-Studio-/) on every push
+# to main. Phones install it from there: iPhone with Safari > Share > Add to Home Screen, Android with
+# Chrome > Install app. It works offline after the first visit (web/sw.js) and updates itself.
+name: Web app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline web app
+        shell: pwsh
+        run: ./desktop/build.ps1 -WebOnly
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: desktop/build/app
+      - id: deploy
+        uses: actions/deploy-pages@v4

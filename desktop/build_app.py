@@ -3,8 +3,11 @@
 Takes the repo's index.html, js/, logo.webp, intro.mp4 and the npm packages in build/dl/,
 points every CDN link at a local vendor/ folder, and downloads the woff2 font
 files listed in build/dl/fonts.css (latin + latin-ext only).
+
+It also makes the copy an installable web app (web/: manifest, icons, pwa.js and an offline
+cache, sw.js, that lists every file): that is what GitHub Pages serves to phones.
 """
-import os, re, shutil, urllib.request
+import hashlib, json, os, re, shutil, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get('LZ_ROOT') or os.path.dirname(HERE)
@@ -57,12 +60,39 @@ swaps = [
 for a, b in swaps:
     assert s.count(a) == 1, a
     s = s.replace(a, b)
+# installable web app: manifest, icons and the script that registers the offline cache
+pwa_head = '''<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Lazymc">
+</head>'''
+for a, b in (('</head>', pwa_head), ('</body>', '<script src="pwa.js"></script>\n</body>')):
+    assert s.count(a) == 1, a
+    s = s.replace(a, b)
 left = re.findall(r'https?://[^"\' )]+', s)
 assert not [u for u in left if 'googleapis' in u or 'jsdelivr' in u or 'cloudflare' in u or 'gstatic' in u], left
 open(os.path.join(APP, 'index.html'), 'w', encoding='utf-8').write(s)
 for f in ('logo.webp', 'intro.mp4'):
     shutil.copy(os.path.join(ROOT, f), os.path.join(APP, f))
 shutil.copytree(os.path.join(ROOT, 'js'), os.path.join(APP, 'js'))
+WEB = os.path.join(ROOT, 'web')
+for f in ('manifest.webmanifest', 'pwa.js'):
+    shutil.copy(os.path.join(WEB, f), os.path.join(APP, f))
+shutil.copytree(os.path.join(WEB, 'icons'), os.path.join(APP, 'icons'))
+
+# offline cache: every file of the app, and a version that changes whenever any of them does
+files = sorted(os.path.relpath(os.path.join(d, f), APP).replace(os.sep, '/') for d, _, fs in os.walk(APP) for f in fs)
+h = hashlib.sha256()
+for f in files:
+    h.update(f.encode())
+    h.update(open(os.path.join(APP, f), 'rb').read())
+sw = open(os.path.join(WEB, 'sw.js'), encoding='utf-8').read()
+assert '__VERSION__' in sw and '__FILES__' in sw
+sw = sw.replace('__VERSION__', h.hexdigest()[:12]).replace('__FILES__', json.dumps(['./'] + files, indent=1))
+open(os.path.join(APP, 'sw.js'), 'w', encoding='utf-8').write(sw)
 
 n = sum(len(fs) for _, _, fs in os.walk(APP))
 size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(APP) for f in fs)

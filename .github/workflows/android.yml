@@ -1,0 +1,96 @@
+# Builds the Android app (Lazymc-Studio-Android.apk) with Tauri and signs it with the release key.
+#
+#   Actions > Android > Run workflow   -> test build; the APK is kept as a workflow artifact
+#   release.yml calls it with a tag     -> the APK is attached to that release
+#
+# Signing uses four repository secrets: ANDROID_KEYSTORE_B64 (the .jks file, base64), ANDROID_KEYSTORE_PASSWORD,
+# ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD. Every version must be signed with the same key, or phones
+# refuse to install it over the previous one.
+name: Android
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: Android app
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Offline web app
+        shell: pwsh
+        run: ./desktop/build.ps1 -WebOnly
+
+      - name: Android project
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx --yes @tauri-apps/cli@2 android init --ci
+          npx --yes @tauri-apps/cli@2 icon desktop/art/icon-1024.png
+          cp src-tauri/android/MainActivity.kt src-tauri/gen/android/app/src/main/java/com/lazymc/studio/MainActivity.kt
+
+      - name: Build the APK
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx --yes @tauri-apps/cli@2 android build --apk --ci --target aarch64 armv7 x86_64
+
+      - name: Sign
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_B64" ]; then echo "::error::The ANDROID_KEYSTORE_B64 secret is missing"; exit 1; fi
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release-unsigned.apk' | head -1)
+          echo "signing $apk with $bt"
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          "$bt/zipalign" -f -p 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+          "$bt/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" --key-pass env:ANDROID_KEY_PASSWORD \
+            --out Lazymc-Studio-Android.apk "$RUNNER_TEMP/aligned.apk"
+          rm -f "$RUNNER_TEMP/release.jks"
+          "$bt/apksigner" verify --print-certs Lazymc-Studio-Android.apk
+          ls -la Lazymc-Studio-Android.apk
+
+      - name: Keep the test build
+        if: ${{ !inputs.tag }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lazymc-Studio-Android
+          path: Lazymc-Studio-Android.apk
+
+      - name: Attach to the release
+        if: ${{ inputs.tag }}
+        run: gh release upload "$TAG" Lazymc-Studio-Android.apk --clobber

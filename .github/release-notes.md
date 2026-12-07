@@ -1,4 +1,4 @@
-**Lazymc Studio: see the formula move.** 219 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders. Class 9 to 12 physics and chemistry, maths and shapes, and advanced geophone, inclinometer, accelerometer, strain gauge, gyroscope, pressure sensor and piezometer formulas. Works fully offline.
+**Lazymc Studio: see the formula move.** 219 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders. Class 9 to 12 physics and chemistry, maths and shapes, and advanced geophone, inclinometer, accelerometer, strain gauge, gyroscope, pressure sensor and piezometer formulas. Works fully offline, now on Android and iPhone too.
 
 ## Download
 
@@ -9,6 +9,9 @@
 | **Linux** (any distro) | `Lazymc-Studio-Linux-x86_64.AppImage` | `chmod +x Lazymc-Studio-Linux-x86_64.AppImage`, then run it. |
 | **Ubuntu / Debian** | `Lazymc-Studio-Linux-amd64.deb` | `sudo apt install ./Lazymc-Studio-Linux-amd64.deb` |
 | **Fedora / openSUSE** | `Lazymc-Studio-Linux-x86_64.rpm` | `sudo dnf install ./Lazymc-Studio-Linux-x86_64.rpm` |
+| **Android 7+** | `Lazymc-Studio-Android.apk` | Open it on your phone and tap **Install**. |
+| **iPhone / iPad** | [Web app](https://lazymcmod.github.io/Lazymc-Studio-/) | Open it in **Safari**, tap **Share**, then **Add to Home Screen**. |
+| **Any browser** | [lazymcmod.github.io/Lazymc-Studio-](https://lazymcmod.github.io/Lazymc-Studio-/) | Nothing to install. Works offline after the first visit. |
 
 ## First launch
 
@@ -17,6 +20,13 @@ The apps are not signed with paid developer certificates yet, so your system ask
 - **Windows:** if SmartScreen says *"Windows protected your PC"*, click **More info → Run anyway**.
 - **macOS:** right-click **Lazymc Studio** in Applications and choose **Open**, then **Open** again. Alternatively, go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app *"is damaged"*, run `xattr -cr "/Applications/Lazymc Studio.app"` in Terminal and open it again.
 - **Linux:** the intro video needs GStreamer's H.264 support. The AppImage includes it and the `.deb` installs it. On Fedora, install `gstreamer1-libav` from RPM Fusion. Everything else works without it.
+- **Android:** the app is not from the Play Store, so Android asks once to allow installs from your browser or file manager (**Install unknown apps**). If Play Protect asks, tap **Install anyway**.
+- **iPhone / iPad:** Apple only allows App Store apps, so Lazymc Studio comes to iOS as a web app. After **Add to Home Screen** it has its own icon, opens full screen and works offline.
+
+## New in 1.1
+
+- **Android app** (`.apk`) and an installable **web app for iPhone, iPad and any browser**, which works offline and updates itself.
+- **Phone layout:** labels in the drawings now shrink and move to stay on screen on narrow phones.
 
 ## What's inside
 

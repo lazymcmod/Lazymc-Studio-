@@ -336,7 +336,13 @@ const simRes=()=>{try{return cur.fn(vals)}catch(e){return NaN}};
 /* ---------- 2D drawing helpers ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d');
 let W=0,H=0,dpr=1;
-function say(s,x,y,o={}){ctx.font=`${o.w||500} ${o.z||14}px ${o.m?'"JetBrains Mono",monospace':'"IBM Plex Sans",sans-serif'}`;ctx.textAlign=o.a||'center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle=C.bg;ctx.strokeText(s,x,y);ctx.fillStyle=o.c||C.ink;ctx.fillText(s,x,y)}
+function say(s,x,y,o={}){const font=z=>ctx.font=`${o.w||500} ${z}px ${o.m?'"JetBrains Mono",monospace':'"IBM Plex Sans",sans-serif'}`;font(o.z||14);const a=o.a||'center';
+  // on narrow screens (phones) keep every label inside the picture: shrink a line that is wider than
+  // the picture, and nudge one that sticks out at an edge back in
+  const T=ctx.getTransform();if(!T.b&&!T.c&&!T.e&&!T.f){const m=6;let tw=ctx.measureText(s).width;
+    if(tw>W-2*m){font(Math.max(9,Math.floor((o.z||14)*(W-2*m)/tw)));tw=ctx.measureText(s).width}
+    const l=a==='left'?x:a==='right'?x-tw:x-tw/2;x+=Math.max(m,Math.min(l,W-m-tw))-l}
+  ctx.textAlign=a;ctx.textBaseline='alphabetic';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle=C.bg;ctx.strokeText(s,x,y);ctx.fillStyle=o.c||C.ink;ctx.fillText(s,x,y)}
 function ln(x1,y1,x2,y2,c,w=2,d){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(d||[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])}
 function arrow(x1,y1,x2,y2,c,w=4){ln(x1,y1,x2,y2,c,w);const a=Math.atan2(y2-y1,x2-x1),k=12;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x2+Math.cos(a)*4,y2+Math.sin(a)*4);ctx.lineTo(x2-k*Math.cos(a-.45),y2-k*Math.sin(a-.45));ctx.lineTo(x2-k*Math.cos(a+.45),y2-k*Math.sin(a+.45));ctx.fill()}
 function niceStep(raw){const p=10**Math.floor(Math.log10(raw)),n=raw/p;return p*(n<=1?1:n<=2?2:n<=5?5:10)}

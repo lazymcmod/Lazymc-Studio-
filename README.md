@@ -7,7 +7,7 @@
 <p align="center">
   <b>See the formula move.</b><br>
   219 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders.<br>
-  Runs in a browser, or as a desktop app for Windows, macOS and Linux that works offline.
+  Works offline on Windows, macOS, Linux, Android and iPhone, or right in your browser.
 </p>
 
 ---
@@ -90,14 +90,18 @@ Get the latest version from the [**Releases**](https://github.com/lazymcmod/Lazy
 | **Linux**, any distro | [Lazymc-Studio-Linux-x86_64.AppImage](https://github.com/lazymcmod/Lazymc-Studio-/releases/latest/download/Lazymc-Studio-Linux-x86_64.AppImage) | `chmod +x` the file, then run it |
 | **Ubuntu / Debian** | [Lazymc-Studio-Linux-amd64.deb](https://github.com/lazymcmod/Lazymc-Studio-/releases/latest/download/Lazymc-Studio-Linux-amd64.deb) | `sudo apt install ./Lazymc-Studio-Linux-amd64.deb` |
 | **Fedora / openSUSE** | [Lazymc-Studio-Linux-x86_64.rpm](https://github.com/lazymcmod/Lazymc-Studio-/releases/latest/download/Lazymc-Studio-Linux-x86_64.rpm) | `sudo dnf install ./Lazymc-Studio-Linux-x86_64.rpm` |
+| **Android 7+** | [Lazymc-Studio-Android.apk](https://github.com/lazymcmod/Lazymc-Studio-/releases/latest/download/Lazymc-Studio-Android.apk) | Open the file on your phone and tap **Install** |
+| **iPhone / iPad** | [Open the web app](https://lazymcmod.github.io/Lazymc-Studio-/) in **Safari** | Tap **Share**, then **Add to Home Screen** |
+| **Any browser** | [lazymcmod.github.io/Lazymc-Studio-](https://lazymcmod.github.io/Lazymc-Studio-/) | Nothing to install; Chrome and Edge offer **Install app** |
 
-All versions work fully offline: math.js, KaTeX, three.js and the fonts are bundled.
+All versions work fully offline: math.js, KaTeX, three.js and the fonts are bundled. The web app saves itself for offline use on the first visit.
 
 > **First launch.** The apps are not signed with paid developer certificates yet, so your system asks once:
 > - **Windows:** SmartScreen may say *"Windows protected your PC"*. Click **More info → Run anyway**.
 > - **macOS:** right-click the app in Applications and choose **Open**, or click **Open Anyway** in **System Settings → Privacy & Security**.
 >   If macOS says the app *"is damaged"*, run `xattr -cr "/Applications/Lazymc Studio.app"` in Terminal and open it again.
 > - **Linux:** the intro video needs GStreamer's H.264 support. The AppImage includes it and the `.deb` installs it. On Fedora, install `gstreamer1-libav` from RPM Fusion.
+> - **Android:** the app is not from the Play Store, so Android asks you to allow installs from your browser or file manager once (**Settings → Install unknown apps**). Play Protect may ask you to confirm: tap **Install anyway**.
 
 ### Windows details
 
@@ -109,16 +113,23 @@ All versions work fully offline: math.js, KaTeX, three.js and the fonts are bund
 - Your own formulas are stored in `%LOCALAPPDATA%\Lazymc Studio` and are kept when you uninstall, so a reinstall brings them back.
 - Silent install for IT deployment: `"Lazymc-Studio-Windows-Setup.exe" /silent`. Silent uninstall: `"%LOCALAPPDATA%\Programs\Lazymc Studio\Uninstall.exe" /uninstall /silent`.
 
+### Phones and tablets
+
+- **Android:** install the APK from the release (signed, so each new version installs over the old one and keeps your formulas), or use the web app below.
+- **iPhone and iPad:** Apple only allows apps from the App Store, so Lazymc Studio comes to iOS as a web app. Open [https://lazymcmod.github.io/Lazymc-Studio-/](https://lazymcmod.github.io/Lazymc-Studio-/) in **Safari**, tap **Share** and then **Add to Home Screen**. It gets its own icon, opens full screen without the browser bar, and works offline. The app shows this tip the first time you open it in Safari.
+- On a phone the layout stacks: the simulation on top, then the play controls, the result and faders, and the formula shelf. Labels in the drawings shrink to fit narrow screens.
+
 ### In a browser
 
-The web version is [`index.html`](index.html) with its scripts in [`js/`](js) and `logo.webp` and `intro.mp4` beside it. It loads its libraries and fonts from CDNs,
-so it needs an internet connection. Serve the folder with any static web server, for example:
+**[https://lazymcmod.github.io/Lazymc-Studio-/](https://lazymcmod.github.io/Lazymc-Studio-/)** is the same offline copy the desktop apps use, published by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main`. After the first visit it works without internet ([`web/sw.js`](web/sw.js) keeps every file), and it updates itself in the background when a new version is published.
+
+To run the source version locally, serve the repository root with any static web server (it loads its libraries from CDNs, so it needs internet):
 
 ```powershell
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. It also works on GitHub Pages: publish the repository root.
+Then open <http://localhost:8000>.
 
 ## Build the Windows installer
 
@@ -161,13 +172,21 @@ Lazymc Studio Setup.exe  (.NET Framework 4.8, WinForms)
 
 [`src-tauri/`](src-tauri) is a small [Tauri 2](https://tauri.app) app: a Rust program that opens one window on the system's own web engine (WebKit on macOS, WebKitGTK on Linux) and shows the same offline copy of the page. The `.dmg` is a universal build for Apple Silicon and Intel Macs, ad-hoc signed. The AppImage bundles GStreamer so the intro video plays on any distribution.
 
+### Android
+
+The same Tauri app builds for Android: [`.github/workflows/android.yml`](.github/workflows/android.yml) generates the Android project, puts in [`src-tauri/android/MainActivity.kt`](src-tauri/android/MainActivity.kt) (keeps the page clear of the status bar and lets the intro play on its own), and builds one APK for ARM phones and x86_64 devices. It is signed with the project's release key, which GitHub keeps as four repository secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`); every version must use the same key, or phones refuse the update.
+
+### Web app (iPhone, iPad and browsers)
+
+[`desktop/build_app.py`](desktop/build_app.py) turns the offline copy into an installable web app with the files in [`web/`](web): a manifest and icons, [`pwa.js`](web/pwa.js) (registers the offline cache and shows the install tip) and [`sw.js`](web/sw.js) (caches every file; its version is a hash of the whole app, so any change is picked up). [`pages.yml`](.github/workflows/pages.yml) publishes it to GitHub Pages.
+
 ### Releases
 
-[`.github/workflows/release.yml`](.github/workflows/release.yml) builds all five downloads on GitHub's Windows, macOS and Linux machines and attaches them to one release. To publish a new version, raise the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `desktop/src/*/*.csproj`, then:
+[`.github/workflows/release.yml`](.github/workflows/release.yml) builds all six downloads on GitHub's Windows, macOS and Linux machines and attaches them to one release. To publish a new version, raise the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `desktop/src/*/*.csproj`, then:
 
 ```powershell
-git tag v1.0.1
-git push origin v1.0.1
+git tag v1.1.1
+git push origin v1.1.1
 ```
 
 The release stays a draft until every build has uploaded its file, then it is published as the latest release.
@@ -187,8 +206,10 @@ desktop/
   art/                app icon and installer artwork
   src/App/            LazymcStudio.exe (WebView2 window)
   src/Setup/          Lazymc Studio Setup.exe (installer + uninstaller)
-src-tauri/            macOS and Linux app (Tauri 2)
-.github/workflows/    release.yml: builds and publishes all downloads
+web/                  web app extras: manifest, icons, pwa.js, sw.js (offline cache)
+src-tauri/            macOS, Linux and Android app (Tauri 2)
+  android/            MainActivity.kt for the Android app
+.github/workflows/    release.yml (all downloads), android.yml (APK), pages.yml (web app)
 docs/                 screenshots for this README
 ```
 
@@ -229,10 +250,11 @@ Rebuild the installer afterwards to ship the change in the desktop app.
 - [three.js](https://threejs.org) r128: 3D scenes (MIT)
 - [IBM Plex Sans](https://github.com/IBM/plex), [JetBrains Mono](https://www.jetbrains.com/lp/mono/), [Michroma](https://fonts.google.com/specimen/Michroma): fonts (SIL Open Font License)
 - [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) and .NET Framework 4.8: Windows app
-- [Tauri](https://tauri.app): macOS and Linux apps
+- [Tauri](https://tauri.app): macOS, Linux and Android apps
 
 ## Roadmap
 
 - Code-signed Windows installer and notarised macOS app
+- Google Play and App Store listings
 - Auto-update
 - More formula packs and sensor models

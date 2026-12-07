@@ -1,9 +1,10 @@
-# Builds Lazymc Studio for Windows, macOS and Linux and publishes them as one GitHub Release.
+# Builds Lazymc Studio for Windows, macOS, Linux and Android and publishes them as one GitHub Release.
 #
 #   git tag v1.0.1 && git push origin v1.0.1     -> builds and publishes "Lazymc Studio 1.0.1"
 #   Actions > Release > Run workflow (tag)       -> rebuilds an existing tag and replaces its files
 #
-# The release stays a draft until all three builds have uploaded, so nobody sees a half-finished one.
+# The release stays a draft until every build has uploaded, so nobody sees a half-finished one.
+# (iPhone and iPad use the web app on GitHub Pages, published by pages.yml.)
 name: Release
 
 on:
@@ -134,9 +135,17 @@ jobs:
           gh release upload "$TAG" Lazymc-Studio-Linux-amd64.deb Lazymc-Studio-Linux-x86_64.rpm \
             Lazymc-Studio-Linux-x86_64.AppImage --clobber
 
+  android:
+    name: Android app
+    needs: draft
+    uses: ./.github/workflows/android.yml
+    with:
+      tag: ${{ github.event.inputs.tag || github.ref_name }}
+    secrets: inherit
+
   publish:
     name: Publish release
-    needs: [windows, macos, linux]
+    needs: [windows, macos, linux, android]
     runs-on: ubuntu-latest
     steps:
       - run: gh release edit "$TAG" --draft=false --latest
