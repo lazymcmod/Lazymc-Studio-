@@ -38,15 +38,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+
+      # the Android build calls the Tauri CLI back from Gradle, so it must be the cargo one, not npx
+      - name: Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
 
       - name: Offline web app
         shell: pwsh
@@ -55,14 +56,14 @@ jobs:
       - name: Android project
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          npx --yes @tauri-apps/cli@2 android init --ci
-          npx --yes @tauri-apps/cli@2 icon desktop/art/icon-1024.png
+          cargo tauri android init --ci
+          cargo tauri icon desktop/art/icon-1024.png
           cp src-tauri/android/MainActivity.kt src-tauri/gen/android/app/src/main/java/com/lazymc/studio/MainActivity.kt
 
       - name: Build the APK
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          npx --yes @tauri-apps/cli@2 android build --apk --ci --target aarch64 armv7 x86_64
+          cargo tauri android build --apk --ci --target aarch64 armv7 x86_64
 
       - name: Sign
         env:
