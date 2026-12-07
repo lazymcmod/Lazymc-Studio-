@@ -111,7 +111,7 @@ All versions work fully offline: math.js, KaTeX, three.js and the fonts are bund
 
 ### In a browser
 
-The web version is the single file [`index.html`](index.html) with `logo.webp` and `intro.mp4` beside it. It loads its libraries and fonts from CDNs,
+The web version is [`index.html`](index.html) with its scripts in [`js/`](js) and `logo.webp` and `intro.mp4` beside it. It loads its libraries and fonts from CDNs,
 so it needs an internet connection. Serve the folder with any static web server, for example:
 
 ```powershell
@@ -175,7 +175,9 @@ The release stays a draft until every build has uploaded its file, then it is pu
 ## Project structure
 
 ```
-index.html            the whole web app: UI, formula library, 2D/3D simulations
+index.html            page layout and styles
+js/app.js             the app: formula library (SIMS), 2D/3D simulations, Graph mode, formula builder
+js/intro.js           intro video overlay
 logo.webp             logo (header, favicon, installer)
 intro.mp4             10-second intro video
 desktop/
@@ -192,7 +194,7 @@ docs/                 screenshots for this README
 
 ## Add a formula
 
-Formulas live in the `SIMS` list in `index.html`. A formula with its own drawing looks like this:
+Formulas live in the `SIMS` list in [`js/app.js`](js/app.js). A formula with its own drawing looks like this:
 
 ```js
 {id:'ohm', cat:'Electricity', cls:10, name:"Ohm's law", dim:2,
