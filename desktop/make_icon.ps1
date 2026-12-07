@@ -46,6 +46,9 @@ foreach ($d in $pngs) { $bw.Write($d) }
 [IO.File]::WriteAllBytes((Join-Path $OutDir 'lazymc.ico'), $ico.ToArray())
 Save-Png (Crop-Scale 470 180 1120 1120 256 256) (Join-Path $OutDir 'icon-preview.png') | Out-Null
 
+# 1024 px source for the Mac and Linux icon set (src-tauri\icons, made with: npx @tauri-apps/cli icon art\icon-1024.png)
+Save-Png (Crop-Scale 470 180 1120 1120 1024 1024) (Join-Path $OutDir 'icon-1024.png') | Out-Null
+
 # installer banner: whole logo, square
 Save-Png (Crop-Scale 0 0 2000 2000 360 360) (Join-Path $OutDir 'setup-logo.png') | Out-Null
 "ico: $((Get-Item (Join-Path $OutDir 'lazymc.ico')).Length) bytes"

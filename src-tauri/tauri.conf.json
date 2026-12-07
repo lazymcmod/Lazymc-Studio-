@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Lazymc Studio",
+  "version": "1.0.0",
+  "identifier": "com.lazymc.studio",
+  "build": {
+    "frontendDist": "../desktop/build/app"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Lazymc Studio",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true,
+        "backgroundColor": "#000000",
+        "theme": "Dark"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "deb", "rpm", "appimage"],
+    "category": "Education",
+    "shortDescription": "Formula simulations in 2D and 3D",
+    "longDescription": "Lazymc Studio turns 219 real science and engineering formulas into live 2D and 3D simulations you drive with faders: Class 9 to 12 physics and chemistry, maths and shapes, and geophone, inclinometer, accelerometer, strain gauge, gyroscope, pressure sensor and piezometer formulas. Works offline.",
+    "publisher": "Lazymc Studio",
+    "copyright": "Lazymc Studio",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "10.15"
+    },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
+      },
+      "deb": {
+        "depends": ["gstreamer1.0-plugins-good", "gstreamer1.0-libav"]
+      },
+      "rpm": {
+        "depends": ["gstreamer1-plugins-good"]
+      }
+    }
+  }
+}

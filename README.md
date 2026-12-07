@@ -7,7 +7,7 @@
 <p align="center">
   <b>See the formula move.</b><br>
   219 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders.<br>
-  Runs in a browser, or as a Windows desktop app that works offline.
+  Runs in a browser, or as a desktop app for Windows, macOS and Linux that works offline.
 </p>
 
 ---
@@ -79,25 +79,35 @@ inclinometers, accelerometers, strain gauges, gyroscopes, pressure sensors and p
 
 **219 formulas in total**: 211 in 2D and 8 in 3D. Some formulas appear in more than one category.
 
-## Get it
+## Download
 
-### Windows desktop app
+Get the latest version from the [**Releases**](https://github.com/lazymcmod/Lazymc-Studio-/releases/latest) page:
 
-1. Build the installer (see [Build the Windows installer](#build-the-windows-installer)) or use a copy you have been given.
-2. Run **`Lazymc Studio Setup.exe`** and click **Install**.
-3. Open **Lazymc Studio** from the Start menu or the desktop shortcut.
+| System | Download | Install |
+|---|---|---|
+| **Windows 10 / 11** | [Lazymc-Studio-Windows-Setup.exe](https://github.com/lazymcmod/Lazymc-Studio-/releases/latest/download/Lazymc-Studio-Windows-Setup.exe) | Run it and click **Install** |
+| **macOS 10.15+** (Apple Silicon and Intel) | [Lazymc-Studio-macOS.dmg](https://github.com/lazymcmod/Lazymc-Studio-/releases/latest/download/Lazymc-Studio-macOS.dmg) | Open it and drag **Lazymc Studio** into **Applications** |
+| **Linux**, any distro | [Lazymc-Studio-Linux-x86_64.AppImage](https://github.com/lazymcmod/Lazymc-Studio-/releases/latest/download/Lazymc-Studio-Linux-x86_64.AppImage) | `chmod +x` the file, then run it |
+| **Ubuntu / Debian** | [Lazymc-Studio-Linux-amd64.deb](https://github.com/lazymcmod/Lazymc-Studio-/releases/latest/download/Lazymc-Studio-Linux-amd64.deb) | `sudo apt install ./Lazymc-Studio-Linux-amd64.deb` |
+| **Fedora / openSUSE** | [Lazymc-Studio-Linux-x86_64.rpm](https://github.com/lazymcmod/Lazymc-Studio-/releases/latest/download/Lazymc-Studio-Linux-x86_64.rpm) | `sudo dnf install ./Lazymc-Studio-Linux-x86_64.rpm` |
+
+All versions work fully offline: math.js, KaTeX, three.js and the fonts are bundled.
+
+> **First launch.** The apps are not signed with paid developer certificates yet, so your system asks once:
+> - **Windows:** SmartScreen may say *"Windows protected your PC"*. Click **More info → Run anyway**.
+> - **macOS:** right-click the app in Applications and choose **Open**, or click **Open Anyway** in **System Settings → Privacy & Security**.
+>   If macOS says the app *"is damaged"*, run `xattr -cr "/Applications/Lazymc Studio.app"` in Terminal and open it again.
+> - **Linux:** the intro video needs GStreamer's H.264 support. The AppImage includes it and the `.deb` installs it. On Fedora, install `gstreamer1-libav` from RPM Fusion.
+
+### Windows details
 
 <p align="center"><img src="docs/setup.png" alt="Lazymc Studio Setup window with logo, install folder, desktop shortcut option and Install button" width="560"></p>
 
 - Installs for the current Windows user only: no administrator rights needed. The files go to `%LOCALAPPDATA%\Programs\Lazymc Studio`.
 - Adds a Start menu shortcut and, if you choose, a desktop shortcut. Lazymc Studio appears in **Settings → Apps → Installed apps**, where you can uninstall it.
-- **Works fully offline.** math.js, KaTeX, three.js and the fonts are bundled.
 - Uses the **Microsoft Edge WebView2 Runtime**, which is already part of Windows 11 and up-to-date Windows 10. If it is missing, the app offers the download page.
 - Your own formulas are stored in `%LOCALAPPDATA%\Lazymc Studio` and are kept when you uninstall, so a reinstall brings them back.
-- Silent install for IT deployment: `"Lazymc Studio Setup.exe" /silent`. Silent uninstall: `"%LOCALAPPDATA%\Programs\Lazymc Studio\Uninstall.exe" /uninstall /silent`.
-
-> The installer is not code-signed yet, so Windows SmartScreen may say *"Windows protected your PC"* the first time.
-> Click **More info → Run anyway**.
+- Silent install for IT deployment: `"Lazymc-Studio-Windows-Setup.exe" /silent`. Silent uninstall: `"%LOCALAPPDATA%\Programs\Lazymc Studio\Uninstall.exe" /uninstall /silent`.
 
 ### In a browser
 
@@ -130,7 +140,9 @@ What `build.ps1` does:
 3. Builds the app window [`LazymcStudio.exe`](desktop/src/App/Program.cs) and zips it with the offline page.
 4. Builds the installer [`Lazymc Studio Setup.exe`](desktop/src/Setup/Setup.cs) with that zip embedded, so it is a single file.
 
-## How the desktop app works
+## How the desktop apps work
+
+### Windows
 
 ```
 Lazymc Studio Setup.exe  (.NET Framework 4.8, WinForms)
@@ -145,6 +157,21 @@ Lazymc Studio Setup.exe  (.NET Framework 4.8, WinForms)
 - **Intro sound:** WebView2 starts with an autoplay policy that lets the intro play with sound without a click first.
 - **Installer:** a small WinForms program in the same black-and-silver style. It closes a running copy of the app, unpacks the payload, copies itself as `Uninstall.exe`, creates the shortcuts and registers the app under `HKCU\…\Uninstall\LazymcStudio`.
 
+### macOS and Linux
+
+[`src-tauri/`](src-tauri) is a small [Tauri 2](https://tauri.app) app: a Rust program that opens one window on the system's own web engine (WebKit on macOS, WebKitGTK on Linux) and shows the same offline copy of the page. The `.dmg` is a universal build for Apple Silicon and Intel Macs, ad-hoc signed. The AppImage bundles GStreamer so the intro video plays on any distribution.
+
+### Releases
+
+[`.github/workflows/release.yml`](.github/workflows/release.yml) builds all five downloads on GitHub's Windows, macOS and Linux machines and attaches them to one release. To publish a new version, raise the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `desktop/src/*/*.csproj`, then:
+
+```powershell
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+The release stays a draft until every build has uploaded its file, then it is published as the latest release.
+
 ## Project structure
 
 ```
@@ -152,12 +179,14 @@ index.html            the whole web app: UI, formula library, 2D/3D simulations
 logo.webp             logo (header, favicon, installer)
 intro.mp4             10-second intro video
 desktop/
-  build.ps1           one-step build of the Windows installer
+  build.ps1           one-step build of the Windows installer (-WebOnly: just the offline page)
   build_app.py        makes the offline copy of the page
   make_icon.ps1       regenerates art/lazymc.ico and art/setup-logo.png from logo.webp
   art/                app icon and installer artwork
   src/App/            LazymcStudio.exe (WebView2 window)
   src/Setup/          Lazymc Studio Setup.exe (installer + uninstaller)
+src-tauri/            macOS and Linux app (Tauri 2)
+.github/workflows/    release.yml: builds and publishes all downloads
 docs/                 screenshots for this README
 ```
 
@@ -197,10 +226,11 @@ Rebuild the installer afterwards to ship the change in the desktop app.
 - [KaTeX](https://katex.org): formula typesetting (MIT)
 - [three.js](https://threejs.org) r128: 3D scenes (MIT)
 - [IBM Plex Sans](https://github.com/IBM/plex), [JetBrains Mono](https://www.jetbrains.com/lp/mono/), [Michroma](https://fonts.google.com/specimen/Michroma): fonts (SIL Open Font License)
-- [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) and .NET Framework 4.8: desktop app
+- [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) and .NET Framework 4.8: Windows app
+- [Tauri](https://tauri.app): macOS and Linux apps
 
 ## Roadmap
 
-- Cross-platform desktop builds (macOS and Linux) with Tauri
-- Code-signed installer
+- Code-signed Windows installer and notarised macOS app
+- Auto-update
 - More formula packs and sensor models

@@ -6,3 +6,7 @@ obj/
 .vs/
 desktop/art/icon-preview.png
 
+# Tauri (macOS / Linux app) build output
+src-tauri/target/
+src-tauri/gen/
+

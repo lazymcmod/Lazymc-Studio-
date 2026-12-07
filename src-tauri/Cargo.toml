@@ -1,0 +1,19 @@
+[package]
+name = "lazymc-studio"
+version = "1.0.0"
+description = "Lazymc Studio: formula simulations in 2D and 3D"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+panic = "abort"

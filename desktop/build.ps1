@@ -1,4 +1,6 @@
 # Builds desktop\build\out\Lazymc Studio Setup.exe from the web app in the repo root.
+# With -WebOnly it stops after step 2 (any OS with PowerShell 7): that is the input for the
+# macOS and Linux apps in src-tauri, built by .github/workflows/release.yml.
 #
 #   1. downloads math.js, KaTeX, three.js (npm registry) and the Google Fonts the page uses
 #   2. build_app.py makes an offline copy of the page that loads them from vendor\
@@ -7,7 +9,7 @@
 #
 # Needs: Windows 10/11, .NET SDK 8 or later, Python 3, internet for step 1.
 # Clone to a short path (e.g. C:\src\Lazymc-Studio): Windows paths over 260 characters break the build.
-param([switch]$Clean)
+param([switch]$Clean, [switch]$WebOnly)
 $ErrorActionPreference = 'Stop'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = 1; $env:DOTNET_NOLOGO = 1
 $here = $PSScriptRoot
@@ -39,8 +41,11 @@ if (-not (Test-Path $fontsCss)) {
 
 # --- 2. offline copy of the page -------------------------------------------
 $env:LZ_DL = $dl; $env:LZ_APP = Join-Path $build 'app'
-python (Join-Path $here 'build_app.py')
+# Windows has python; macOS and Linux have python3 (on Windows python3 is usually the Store placeholder)
+$python = if ($IsWindows -or $env:OS -eq 'Windows_NT') { 'python' } else { 'python3' }
+& $python (Join-Path $here 'build_app.py')
 if ($LASTEXITCODE) { throw 'build_app.py failed' }
+if ($WebOnly) { return }
 
 # --- 3. app window -----------------------------------------------------------
 dotnet build (Join-Path $here 'src\App') -c Release -o (Join-Path $build 'bin\app') -v q

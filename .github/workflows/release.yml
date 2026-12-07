@@ -1,0 +1,142 @@
+# Builds Lazymc Studio for Windows, macOS and Linux and publishes them as one GitHub Release.
+#
+#   git tag v1.0.1 && git push origin v1.0.1     -> builds and publishes "Lazymc Studio 1.0.1"
+#   Actions > Release > Run workflow (tag)       -> rebuilds an existing tag and replaces its files
+#
+# The release stays a draft until all three builds have uploaded, so nobody sees a half-finished one.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to build, for example v1.0.0
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  draft:
+    name: Create draft release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Create the release if it does not exist yet
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists; its files will be replaced."
+          else
+            gh release create "$TAG" --draft --verify-tag \
+              --title "Lazymc Studio ${TAG#v}" --notes-file .github/release-notes.md
+          fi
+
+  windows:
+    name: Windows installer
+    needs: draft
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build Lazymc Studio Setup.exe
+        shell: pwsh
+        run: ./desktop/build.ps1
+      - name: Upload
+        shell: pwsh
+        run: |
+          Copy-Item "desktop/build/out/Lazymc Studio Setup.exe" "Lazymc-Studio-Windows-Setup.exe"
+          gh release upload $env:TAG "Lazymc-Studio-Windows-Setup.exe" --clobber
+
+  macos:
+    name: macOS app (Apple Silicon + Intel)
+    needs: draft
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Offline web app
+        shell: pwsh
+        run: ./desktop/build.ps1 -WebOnly
+      - name: Build the .dmg
+        run: npx --yes @tauri-apps/cli@2 build --target universal-apple-darwin --bundles dmg
+      - name: Upload
+        run: |
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg Lazymc-Studio-macOS.dmg
+          gh release upload "$TAG" Lazymc-Studio-macOS.dmg --clobber
+
+  linux:
+    name: Linux packages
+    needs: draft
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libxdo-dev libssl-dev build-essential file libfuse2 \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Offline web app
+        shell: pwsh
+        run: ./desktop/build.ps1 -WebOnly
+      - name: Build .deb, .rpm and .AppImage
+        run: npx --yes @tauri-apps/cli@2 build --bundles deb,rpm,appimage
+      - name: Upload
+        run: |
+          b=src-tauri/target/release/bundle
+          cp $b/deb/*.deb Lazymc-Studio-Linux-amd64.deb
+          cp $b/rpm/*.rpm Lazymc-Studio-Linux-x86_64.rpm
+          cp $b/appimage/*.AppImage Lazymc-Studio-Linux-x86_64.AppImage
+          gh release upload "$TAG" Lazymc-Studio-Linux-amd64.deb Lazymc-Studio-Linux-x86_64.rpm \
+            Lazymc-Studio-Linux-x86_64.AppImage --clobber
+
+  publish:
+    name: Publish release
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release edit "$TAG" --draft=false --latest
