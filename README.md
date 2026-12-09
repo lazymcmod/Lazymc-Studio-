@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>See the formula move.</b><br>
-  219 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders.<br>
+  221 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders.<br>
   Works offline on Windows, macOS, Linux, Android and iPhone, or right in your browser.
 </p>
 
@@ -52,10 +52,10 @@ inclinometers, accelerometers, strain gauges, gyroscopes, pressure sensors and p
 
 | Category | Formulas | Examples |
 |---|---:|---|
-| Class 9 | 39 | Average speed, acceleration, free fall, impulse, buoyancy, echo, Kelvin scale, moles and molecular mass |
-| Class 10 | 17 | Ohm's law, electric power, mirror and lens formulas, power of a lens, refractive index, resistors in series and parallel, heating effect of current |
-| Class 11 | 60 | Equations of motion, projectile height and time, SHM, torque, escape velocity, Young's modulus, Carnot engine, Doppler effect, Bohr radius, Heisenberg, Gibbs energy, Kp–Kc |
-| Class 12 | 33 | Coulomb's law, capacitors, AC reactance, motional EMF, photoelectric effect, de Broglie wavelength, radioactive decay, Nernst equation, colligative properties |
+| Class 9 | 44 | Average speed, acceleration, free fall, impulse, buoyancy, echo, Kelvin scale, moles and molecular mass, Heron's formula, volumes |
+| Class 10 | 32 | Ohm's law, electric power, mirror and lens formulas, power of a lens, refractive index, heating effect of current, trigonometry, quadratic formula, surface areas and volumes |
+| Class 11 | 61 | Equations of motion, projectile height and time, SHM, torque, escape velocity, Young's modulus, Carnot engine, Doppler effect, Bohr radius, Heisenberg, Gibbs energy, Kp–Kc |
+| Class 12 | 35 | Coulomb's law, capacitors, AC reactance, motional EMF, photoelectric effect, de Broglie wavelength, radioactive decay, Nernst equation, colligative properties |
 | Algebra | 3 | Quadratic formula, distance between two points, slope of a line |
 | Trigonometry | 4 | Sine and cosine, tangent, height and distance, law of cosines |
 | Shapes 2D | 8 | Heron's formula, Pythagoras theorem, area of a circle, triangle, trapezium and equilateral triangle, circumference |
@@ -66,8 +66,8 @@ inclinometers, accelerometers, strain gauges, gyroscopes, pressure sensors and p
 | Forces & energy | 22 | Newton's second law, Hooke's law, kinetic and potential energy, work-energy theorem, friction, torque, escape and orbital velocity, E = mc² |
 | Heat & matter | 10 | Heat needed (Q = mcΔT), thermal expansion, Carnot efficiency, RMS speed of gas molecules, Stokes' law, Young's modulus, buoyancy |
 | Light & waves | 17 | Snell's law, mirror and lens formulas, lens maker's formula, Young's double slit, Doppler effect, beats, vibrating string |
-| Modern physics | 4 | Photoelectric effect, de Broglie wavelength, Bohr energy levels, radioactive decay |
-| Chemistry | 45 | Ideal gas, Boyle's, Charles's and Gay-Lussac's laws, pH, molarity, dilution, first-order reactions, Arrhenius, Nernst, Rydberg, Graham's and Dalton's laws, Gibbs energy, Kp–Kc, bond order |
+| Modern physics | 5 | Photoelectric effect, de Broglie wavelength, Bohr energy levels, radioactive decay (first order), half-life and decay constant |
+| Chemistry | 46 | Ideal gas, Boyle's, Charles's and Gay-Lussac's laws, pH, molarity, dilution, first-order reactions, Arrhenius, Nernst, Rydberg, Graham's and Dalton's laws, Gibbs energy, Kp–Kc, bond order |
 | Geophone | 8 | Natural frequency, voltage sensitivity, frequency response, damping, shunt resistor, ground displacement and acceleration, earthquake distance |
 | Inclinometer | 10 | Single and dual-axis tilt, pitch and roll, total tilt, ADC to g, grade, borehole deflection, complementary filter |
 | Accelerometer | 10 | Proof-mass displacement, capacitive MEMS, piezoelectric charge and voltage, frequency response, noise density, vibration |
@@ -77,7 +77,7 @@ inclinometers, accelerometers, strain gauges, gyroscopes, pressure sensors and p
 | Piezometer | 8 | Pore pressure head, vibrating-wire piezometer, wire tension, Terzaghi effective stress, Darcy flow, slope factor of safety, rᵤ |
 | Money | 3 | Simple interest, compound interest, profit percentage |
 
-**219 formulas in total**: 211 in 2D and 8 in 3D. Some formulas appear in more than one category.
+**221 formulas in total**: 213 in 2D and 8 in 3D. Some formulas appear in more than one category.
 
 ## Download
 
@@ -185,8 +185,8 @@ The same Tauri app builds for Android: [`.github/workflows/android.yml`](.github
 [`.github/workflows/release.yml`](.github/workflows/release.yml) builds all six downloads on GitHub's Windows, macOS and Linux machines and attaches them to one release. To publish a new version, raise the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `desktop/src/*/*.csproj`, then:
 
 ```powershell
-git tag v1.1.1
-git push origin v1.1.1
+git tag v1.2.1
+git push origin v1.2.1
 ```
 
 The release stays a draft until every build has uploaded its file, then it is published as the latest release.
