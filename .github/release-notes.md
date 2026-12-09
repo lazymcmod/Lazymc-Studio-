@@ -23,6 +23,10 @@ The apps are not signed with paid developer certificates yet, so your system ask
 - **Android:** the app is not from the Play Store, so Android asks once to allow installs from your browser or file manager (**Install unknown apps**). If Play Protect asks, tap **Install anyway**.
 - **iPhone / iPad:** Apple only allows App Store apps, so Lazymc Studio comes to iOS as a web app. After **Add to Home Screen** it has its own icon, opens full screen and works offline.
 
+## New in 1.2.1
+
+- **Windows installer:** Settings → Apps and the installer window now show the real version (they showed 1.0.0 before).
+
 ## New in 1.2
 
 - **Checked by a teacher, then reviewed formula by formula.** Every formula was recomputed by hand. Fixes include:

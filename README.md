@@ -185,8 +185,8 @@ The same Tauri app builds for Android: [`.github/workflows/android.yml`](.github
 [`.github/workflows/release.yml`](.github/workflows/release.yml) builds all six downloads on GitHub's Windows, macOS and Linux machines and attaches them to one release. To publish a new version, raise the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `desktop/src/*/*.csproj`, then:
 
 ```powershell
-git tag v1.2.1
-git push origin v1.2.1
+git tag v1.2.2
+git push origin v1.2.2
 ```
 
 The release stays a draft until every build has uploaded its file, then it is published as the latest release.

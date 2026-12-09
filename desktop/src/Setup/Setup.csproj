@@ -8,7 +8,7 @@
     <RootNamespace>LazymcSetup</RootNamespace>
     <ApplicationIcon>..\..\art\lazymc.ico</ApplicationIcon>
     <ApplicationManifest>..\App\app.manifest</ApplicationManifest>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Product>Lazymc Studio</Product>
     <AssemblyTitle>Lazymc Studio Setup</AssemblyTitle>
     <Company>Lazymc Studio</Company>
