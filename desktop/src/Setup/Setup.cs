@@ -17,7 +17,8 @@ namespace LazymcSetup
     static class Installer
     {
         public const string AppName = "Lazymc Studio";
-        public const string Version = "1.0.0";
+        // from <Version> in Setup.csproj, so the installer and Settings > Apps always show the real version
+        public static readonly string Version = typeof(Installer).Assembly.GetName().Version.ToString(3);
         const string ExeName = "LazymcStudio.exe";
         const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\LazymcStudio";
 
