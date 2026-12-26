@@ -329,9 +329,10 @@ const CATS=['All','Earth story','Class 9','Class 10','Class 11','Class 12','Alge
 let custom=[];try{custom=JSON.parse(localStorage.getItem('lazymc-custom'))||[]}catch(e){custom=[]}
 custom.forEach(s=>s.draw=drawCustom);
 const saveCustom=()=>{try{localStorage.setItem('lazymc-custom',JSON.stringify(custom.map(({draw,fn,...s})=>s)))}catch(e){}};
-// The Earth story is a film you can stop and turn, not a formula. js/earth.js draws it; simT is its clock (20 seconds a stage).
-const EARTH=window.LazymcEarth,STORY_S=100;
-if(EARTH)SIMS.push({id:'earth',cat:'Earth story',name:'How the Earth formed',dim:3,story:true,fn:()=>0,f:'dust molten Moon crust oceans rivers life planet NASA',tex:'\\text{4.55 billion years}',out:['','',''],in:{}});
+// The 3D stories are films you can stop and turn, not formulas. js/earth.js and js/hills.js draw them; simT is their clock (20 seconds a stage).
+const EARTH=window.LazymcEarth,HILLS=window.LazymcHills,STAGE_S=20,storyEnd=()=>cur.story.end*STAGE_S;
+if(EARTH)SIMS.push({id:'earth',cat:'Earth story',name:'How the Earth formed',dim:3,story:EARTH,fn:()=>0,f:'dust molten Moon crust oceans rivers life planet NASA',tex:'\\text{4.55 billion years}',out:['','',''],in:{}});
+if(HILLS)SIMS.push({id:'hills',cat:'Earth story',name:'Mountains, rivers and valleys',dim:3,story:HILLS,fn:()=>0,f:'plates collide fold fault rain stream river V-shaped U-shaped valley glacier ice meander oxbow delta erosion Himalayas geography',tex:'\\text{plates, rain and ice}',out:['','',''],in:{}});
 const allSims=()=>SIMS.concat(custom);
 function prep(s){if(!s.fn){const r=norm(s.f).split('=').slice(1).join('=');s.fn=comp(math.parse(r),Object.keys(s.in))}return s}
 
@@ -1483,7 +1484,7 @@ function selectSim(s){
   cur=s;vals={};for(const k in s.in)vals[k]=s.in[k].v;simT=0;simPlay=true;info='';
   cards.querySelectorAll('.scard[data-sid]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sid===s.id));
   $('#simName').textContent=s.name;
-  if(s.story)openEarth();else if(s.dim===3)build3();
+  if(s.story)openStory(s.story);else if(s.dim===3)build3();
   showLayers();renderDesk(true);updateResult();setSimBtn();
 }
 function updateResult(){
@@ -1493,28 +1494,28 @@ function updateResult(){
 }
 function showLayers(){
   const story=mode==='sim'&&!!(cur&&cur.story),c3=R3&&R3.r.domElement,is3=mode==='sim'&&cur&&cur.dim===3&&!story;
-  $('#app').toggleAttribute('data-story',story);if(EARTH)EARTH.show(story);storyKey='';
-  if(c3)c3.style.display=is3?'block':'none';cv.style.display=is3||(story&&EARTH.state==='ready')?'none':'block';
+  $('#app').toggleAttribute('data-story',story);for(const s of[EARTH,HILLS])if(s)s.show(story&&s===cur.story);storyKey='';
+  if(c3)c3.style.display=is3?'block':'none';cv.style.display=is3||(story&&cur.story.state==='ready')?'none':'block';
   $('#readout').textContent='';info='';
 }
-/* ---------- the Earth story ---------- */
+/* ---------- the 3D stories ---------- */
 let storyKey='';
-function openEarth(){EARTH.open($('#mon')).then(showLayers,e=>{console.error(e)})}
-function storySeek(T){simT=T*STORY_S/5;simPlay=false;setSimBtn()}
+function openStory(s){s.guide();$('#storyScrub').max=s.end;s.open($('#mon')).then(showLayers,e=>{console.error(e)})}
+function storySeek(T){simT=T*STAGE_S;simPlay=false;setSimBtn()}
 function storyDesk(){
-  $('#deskTitle').textContent='Earth story';$('#rtex').textContent='';
-  chans.innerHTML=EARTH.stages.map((s,i)=>`<button class="stagebtn" data-stage="${i}" aria-pressed="false"><b>${i+1}</b>${esc(s)}</button>`).join('');storyKey='';
+  $('#deskTitle').textContent=cur.story.desk;$('#rtex').textContent='';
+  chans.innerHTML=cur.story.stages.map((s,i)=>`<button class="stagebtn" data-stage="${i}" aria-pressed="false"><b>${i+1}</b>${esc(s)}</button>`).join('');storyKey='';
 }
 function drawStory(now){
-  if(simT>=STORY_S){simT=STORY_S;if(simPlay){simPlay=false;setSimBtn()}}
-  const T=simT*5/STORY_S,ok=EARTH.draw(T,now);
-  if(!ok){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);say(EARTH.state==='loading'?'Preparing the Earth… the first time takes a few seconds':EARTH.state,W/2,H/2,{c:C.mute,z:14});if(EARTH.state==='loading')simT=0}
+  const S=cur.story;if(simT>=storyEnd()){simT=storyEnd();if(simPlay){simPlay=false;setSimBtn()}}
+  const T=simT/STAGE_S,ok=S.draw(T,now);
+  if(!ok){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);say(S.state==='loading'?S.wait:S.state,W/2,H/2,{c:C.mute,z:14});if(S.state==='loading')simT=0}
   const s=$('#storyScrub');if(document.activeElement!==s||simPlay)s.value=T;
-  const k=EARTH.caption(T),st=Math.min(4,Math.floor(T+.0005)),key=k+'/'+st;if(key===storyKey)return;storyKey=key;
-  const c=EARTH.story[k];$('#rname').textContent=c.date;$('#rval').textContent=c.title;$('#rtex').textContent=c.body;$('#deskHint').textContent='Source: '+c.source+'. Colours, sizes and land shapes are simplified.';
+  const k=S.caption(T),st=Math.min(S.end-1,Math.floor(T+.0005)),key=k+'/'+st;if(key===storyKey)return;storyKey=key;
+  const c=S.story[k];$('#rname').textContent=c.date;$('#rval').textContent=c.title;$('#rtex').textContent=c.body;$('#deskHint').textContent='Source: '+c.source+'. '+S.note;
   chans.querySelectorAll('.stagebtn').forEach((b,i)=>b.setAttribute('aria-pressed',i===st));s.setAttribute('aria-valuetext','Stage '+(st+1)+': '+c.title);
 }
-chans.addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b)simT=+b.dataset.stage*STORY_S/5});
+chans.addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){simT=+b.dataset.stage*STAGE_S;cur.story.guide()}});
 $('#storyScrub').addEventListener('input',e=>storySeek(+e.target.value));
 cards.addEventListener('click',e=>{
   if(e.target.closest('#mk')){openBuild(true);return}
@@ -1633,8 +1634,8 @@ const ICON_PLAY='<svg width="18" height="20" viewBox="0 0 20 22"><path d="M3 2l1
 function setStatus(){const live=mode==='sim'?simPlay:playing;status.classList.toggle('live',live);status.querySelector('span').textContent=mode==='sim'?(cur?cur.story?'3D story':cur.dim+'D simulation':'Simulation'):(live?'Playing':'Paused')}
 function setSimBtn(){simBtn.innerHTML=(simPlay?ICON_PAUSE+'Pause':ICON_PLAY+(cur&&cur.story?'Play':'Simulate'));setStatus()}
 function setPlay(on){playing=on;playB.innerHTML=on?ICON_PAUSE:ICON_PLAY;playB.setAttribute('aria-label',on?'Pause':'Play');setStatus()}
-simBtn.addEventListener('click',()=>{simPlay=!simPlay;if(simPlay&&cur&&cur.story&&simT>=STORY_S)simT=0;setSimBtn()});
-$('#restart').addEventListener('click',()=>{simT=0;simPlay=true;setSimBtn()});
+simBtn.addEventListener('click',()=>{simPlay=!simPlay;if(simPlay&&cur&&cur.story){cur.story.guide();if(simT>=storyEnd())simT=0}setSimBtn()});
+$('#restart').addEventListener('click',()=>{simT=0;if(cur&&cur.story)cur.story.guide();simPlay=true;setSimBtn()});
 playB.addEventListener('click',()=>{if(!playing&&t>=T-.01)t=0;setPlay(!playing)});
 scrub.addEventListener('input',()=>{t=+scrub.value});
 $('#speed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;$('#speed').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});

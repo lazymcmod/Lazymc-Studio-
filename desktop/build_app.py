@@ -77,7 +77,7 @@ assert not [u for u in left if 'googleapis' in u or 'jsdelivr' in u or 'cloudfla
 open(os.path.join(APP, 'index.html'), 'w', encoding='utf-8').write(s)
 for f in ('logo.webp', 'intro.mp4'):
     shutil.copy(os.path.join(ROOT, f), os.path.join(APP, f))
-for d in ('js', 'earth'):  # earth/: the maps of the Earth story
+for d in ('js', 'earth'):  # earth/: the maps of the 3D stories
     shutil.copytree(os.path.join(ROOT, d), os.path.join(APP, d))
 WEB = os.path.join(ROOT, 'web')
 for f in ('manifest.webmanifest', 'pwa.js'):

@@ -1,4 +1,4 @@
-**Lazymc Studio: see the formula move.** 221 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders, plus a 3D story of how the Earth formed. Class 9 to 12 physics and chemistry, maths and shapes, and advanced geophone, inclinometer, accelerometer, strain gauge, gyroscope, pressure sensor and piezometer formulas. Works fully offline, now on Android and iPhone too.
+**Lazymc Studio: see the formula move.** 221 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders, plus two 3D stories: how the Earth formed, and how mountains, rivers and valleys form. Class 9 to 12 physics and chemistry, maths and shapes, and advanced geophone, inclinometer, accelerometer, strain gauge, gyroscope, pressure sensor and piezometer formulas. Works fully offline, now on Android and iPhone too.
 
 ## Download
 
@@ -22,6 +22,14 @@ The apps are not signed with paid developer certificates yet, so your system ask
 - **Linux:** the intro video needs GStreamer's H.264 support. The AppImage includes it and the `.deb` installs it. On Fedora, install `gstreamer1-libav` from RPM Fusion. Everything else works without it.
 - **Android:** the app is not from the Play Store, so Android asks once to allow installs from your browser or file manager (**Install unknown apps**). If Play Protect asks, tap **Install anyway**.
 - **iPhone / iPad:** Apple only allows App Store apps, so Lazymc Studio comes to iOS as a web app. After **Add to Home Screen** it has its own icon, opens full screen and works offline.
+
+## New in 1.4
+
+- **Mountains, rivers and valleys:** a second 3D story in six stages: two plates meet, mountains rise, rain makes streams and a river, the river cuts a V-shaped valley,
+  ice carves it into a U shape, and the river bends across the plain and builds a delta. Find it in the **Earth story** category. The camera moves by itself; drag or zoom to look
+  around, and press play or a stage to get the moving camera back.
+- Each part names its source. The place is invented, not a real map: heights look 1.7 times too tall and rivers are too wide, so you can see them.
+- It adds about 5 MB to the download and needs WebGL 2, like the first story.
 
 ## New in 1.3
 

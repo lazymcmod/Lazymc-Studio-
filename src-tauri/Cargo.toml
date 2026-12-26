@@ -1,6 +1,6 @@
 [package]
 name = "lazymc-studio"
-version = "1.3.0"
+version = "1.4.0"
 description = "Lazymc Studio: formula simulations in 2D and 3D"
 edition = "2021"
 publish = false
