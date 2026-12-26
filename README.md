@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>See the formula move.</b><br>
-  221 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders.<br>
+  221 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders, plus a 3D story of how the Earth formed.<br>
   Works offline on Windows, macOS, Linux, Android and iPhone, or right in your browser.
 </p>
 
@@ -18,6 +18,10 @@
 
 <p align="center">
   <img src="docs/app-3d.jpg" alt="Volume of a sphere in 3D, filling up as the radius fader changes" width="860">
+</p>
+
+<p align="center">
+  <img src="docs/app-earth.jpg" alt="Earth story: the young Earth with oceans, rivers and clouds at the time of the first life" width="860">
 </p>
 
 ## What it is
@@ -39,6 +43,7 @@ inclinometers, accelerometers, strain gauges, gyroscopes, pressure sensors and p
 | | |
 |---|---|
 | **Simulate** | Every formula has its own animated 2D drawing (Canvas) or 3D scene (three.js), with pause, restart and 0.5× / 1× / 2× speed. |
+| **Earth story** | *How the Earth formed*: a 100-second 3D story in five stages, from dust and rocks to oceans, rivers and life. Drag to turn, scroll or pinch to zoom, or slide to any time. Each part names its source; colours, sizes and land shapes are simplified. |
 | **Graph** | Plots the output against any input, so you can see the shape of the relationship (linear, square law, inverse, exponential…). |
 | **Faders + number boxes** | Change any input by dragging or typing; the result updates instantly. |
 | **Typeset formulas** | Formulas are rendered with KaTeX, exactly as in a textbook. |
@@ -185,8 +190,8 @@ The same Tauri app builds for Android: [`.github/workflows/android.yml`](.github
 [`.github/workflows/release.yml`](.github/workflows/release.yml) builds all six downloads on GitHub's Windows, macOS and Linux machines and attaches them to one release. To publish a new version, raise the version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `desktop/src/*/*.csproj`, then:
 
 ```powershell
-git tag v1.2.2
-git push origin v1.2.2
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 The release stays a draft until every build has uploaded its file, then it is published as the latest release.
@@ -196,6 +201,8 @@ The release stays a draft until every build has uploaded its file, then it is pu
 ```
 index.html            page layout and styles
 js/app.js             the app: formula library (SIMS), 2D/3D simulations, Graph mode, formula builder
+js/earth.js           the Earth story (three.js); js/earth-data.js holds its drawing code and captions
+earth/                height and land maps for the Earth story
 js/intro.js           intro video overlay
 logo.webp             logo (header, favicon, installer)
 intro.mp4             10-second intro video

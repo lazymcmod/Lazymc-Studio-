@@ -1,4 +1,4 @@
-**Lazymc Studio: see the formula move.** 221 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders. Class 9 to 12 physics and chemistry, maths and shapes, and advanced geophone, inclinometer, accelerometer, strain gauge, gyroscope, pressure sensor and piezometer formulas. Works fully offline, now on Android and iPhone too.
+**Lazymc Studio: see the formula move.** 221 real science and engineering formulas, each with a live 2D or 3D simulation you drive with faders, plus a 3D story of how the Earth formed. Class 9 to 12 physics and chemistry, maths and shapes, and advanced geophone, inclinometer, accelerometer, strain gauge, gyroscope, pressure sensor and piezometer formulas. Works fully offline, now on Android and iPhone too.
 
 ## Download
 
@@ -22,6 +22,14 @@ The apps are not signed with paid developer certificates yet, so your system ask
 - **Linux:** the intro video needs GStreamer's H.264 support. The AppImage includes it and the `.deb` installs it. On Fedora, install `gstreamer1-libav` from RPM Fusion. Everything else works without it.
 - **Android:** the app is not from the Play Store, so Android asks once to allow installs from your browser or file manager (**Install unknown apps**). If Play Protect asks, tap **Install anyway**.
 - **iPhone / iPad:** Apple only allows App Store apps, so Lazymc Studio comes to iOS as a web app. After **Add to Home Screen** it has its own icon, opens full screen and works offline.
+
+## New in 1.3
+
+- **How the Earth formed:** a new 3D story in five stages: dust and rocks, the molten Earth and the impact that made the Moon, the first crust,
+  oceans and rivers, and life. Open the **Earth story** category, then press play, drag the time slider or jump to a stage. Drag to turn the planet; scroll or pinch to zoom.
+- Based on papers from the NASA-sponsored conference *Origin of the Earth* (1988) and newer studies; the source is shown with each part.
+  Colours, sizes, land shapes and rivers are simplified, not a real map.
+- It needs WebGL 2, which most computers and phones from the last few years have. On an older device, everything else still works.
 
 ## New in 1.2.1
 

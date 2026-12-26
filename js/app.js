@@ -325,10 +325,13 @@ SIMS.push(
  {id:'slopefs',cat:'Piezometer',name:'Slope safety factor with pore pressure',dim:2,f:'FS = (c + max(g*z*(cos(b*pi/180))^2 - u, 0)*tan(f*pi/180))/(g*z*sin(b*pi/180)*cos(b*pi/180))',tex:"FS = \\dfrac{c' + (\\gamma z\\cos^2\\beta - u)\\tan\\phi'}{\\gamma z\\sin\\beta\\cos\\beta}",out:['FS','Factor of safety',''],in:{c:I_('Soil cohesion','kPa',5,0,50,0.5,"c′"),g:I_('Soil unit weight','kN/m³',19,14,23,0.1,'γ'),z:I_('Depth of slip surface','m',3,0.5,20,0.1),b:I_('Slope angle','°',30,5,60,0.5,'β'),u:I_('Pore water pressure','kPa',10,0,200,0.5),f:I_('Friction angle','°',32,10,45,0.5,"φ′")},draw:drawSlopeFS},
  G_('ru','Piezometer',null,'Pore pressure ratio','ru = u/(g*z)','r_u = \\dfrac{u}{\\gamma z}',['rᵤ','Pore pressure ratio',''],{u:I_('Pore water pressure','kPa',10,0,200,0.5),g:I_('Soil unit weight','kN/m³',19,14,23,0.1,'γ'),z:I_('Depth','m',3,0.5,20,0.1)},'u')
 );
-const CATS=['All','Class 9','Class 10','Class 11','Class 12','Algebra','Trigonometry','Shapes 2D','Shapes 3D','Electricity','Magnetism','Motion','Forces & energy','Heat & matter','Light & waves','Modern physics','Chemistry','Geophone','Inclinometer','Accelerometer','Strain gauge','Gyroscope','Pressure sensor','Piezometer','Money','My formulas'];
+const CATS=['All','Earth story','Class 9','Class 10','Class 11','Class 12','Algebra','Trigonometry','Shapes 2D','Shapes 3D','Electricity','Magnetism','Motion','Forces & energy','Heat & matter','Light & waves','Modern physics','Chemistry','Geophone','Inclinometer','Accelerometer','Strain gauge','Gyroscope','Pressure sensor','Piezometer','Money','My formulas'];
 let custom=[];try{custom=JSON.parse(localStorage.getItem('lazymc-custom'))||[]}catch(e){custom=[]}
 custom.forEach(s=>s.draw=drawCustom);
 const saveCustom=()=>{try{localStorage.setItem('lazymc-custom',JSON.stringify(custom.map(({draw,fn,...s})=>s)))}catch(e){}};
+// The Earth story is a film you can stop and turn, not a formula. js/earth.js draws it; simT is its clock (20 seconds a stage).
+const EARTH=window.LazymcEarth,STORY_S=100;
+if(EARTH)SIMS.push({id:'earth',cat:'Earth story',name:'How the Earth formed',dim:3,story:true,fn:()=>0,f:'dust molten Moon crust oceans rivers life planet NASA',tex:'\\text{4.55 billion years}',out:['','',''],in:{}});
 const allSims=()=>SIMS.concat(custom);
 function prep(s){if(!s.fn){const r=norm(s.f).split('=').slice(1).join('=');s.fn=comp(math.parse(r),Object.keys(s.in))}return s}
 
@@ -1480,19 +1483,39 @@ function selectSim(s){
   cur=s;vals={};for(const k in s.in)vals[k]=s.in[k].v;simT=0;simPlay=true;info='';
   cards.querySelectorAll('.scard[data-sid]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sid===s.id));
   $('#simName').textContent=s.name;
-  if(s.dim===3)build3();
+  if(s.story)openEarth();else if(s.dim===3)build3();
   showLayers();renderDesk(true);updateResult();setSimBtn();
 }
 function updateResult(){
-  if(!cur)return;const r=simRes();
+  if(!cur||cur.story)return;const r=simRes();
   $('#rname').textContent=cur.out[1];
   $('#rval').innerHTML=`${esc(cur.out[0])} = ${esc(nf(r,3))}${cur.out[2]?`<small>${esc(cur.out[2])}</small>`:''}`;
 }
 function showLayers(){
-  const c3=R3&&R3.r.domElement,is3=mode==='sim'&&cur&&cur.dim===3;
-  if(c3)c3.style.display=is3?'block':'none';cv.style.display=is3?'none':'block';
+  const story=mode==='sim'&&!!(cur&&cur.story),c3=R3&&R3.r.domElement,is3=mode==='sim'&&cur&&cur.dim===3&&!story;
+  $('#app').toggleAttribute('data-story',story);if(EARTH)EARTH.show(story);storyKey='';
+  if(c3)c3.style.display=is3?'block':'none';cv.style.display=is3||(story&&EARTH.state==='ready')?'none':'block';
   $('#readout').textContent='';info='';
 }
+/* ---------- the Earth story ---------- */
+let storyKey='';
+function openEarth(){EARTH.open($('#mon')).then(showLayers,e=>{console.error(e)})}
+function storySeek(T){simT=T*STORY_S/5;simPlay=false;setSimBtn()}
+function storyDesk(){
+  $('#deskTitle').textContent='Earth story';$('#rtex').textContent='';
+  chans.innerHTML=EARTH.stages.map((s,i)=>`<button class="stagebtn" data-stage="${i}" aria-pressed="false"><b>${i+1}</b>${esc(s)}</button>`).join('');storyKey='';
+}
+function drawStory(now){
+  if(simT>=STORY_S){simT=STORY_S;if(simPlay){simPlay=false;setSimBtn()}}
+  const T=simT*5/STORY_S,ok=EARTH.draw(T,now);
+  if(!ok){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);say(EARTH.state==='loading'?'Preparing the Earth… the first time takes a few seconds':EARTH.state,W/2,H/2,{c:C.mute,z:14});if(EARTH.state==='loading')simT=0}
+  const s=$('#storyScrub');if(document.activeElement!==s||simPlay)s.value=T;
+  const k=EARTH.caption(T),st=Math.min(4,Math.floor(T+.0005)),key=k+'/'+st;if(key===storyKey)return;storyKey=key;
+  const c=EARTH.story[k];$('#rname').textContent=c.date;$('#rval').textContent=c.title;$('#rtex').textContent=c.body;$('#deskHint').textContent='Source: '+c.source+'. Colours, sizes and land shapes are simplified.';
+  chans.querySelectorAll('.stagebtn').forEach((b,i)=>b.setAttribute('aria-pressed',i===st));s.setAttribute('aria-valuetext','Stage '+(st+1)+': '+c.title);
+}
+chans.addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b)simT=+b.dataset.stage*STORY_S/5});
+$('#storyScrub').addEventListener('input',e=>storySeek(+e.target.value));
 cards.addEventListener('click',e=>{
   if(e.target.closest('#mk')){openBuild(true);return}
   const b=e.target.closest('[data-sid]');if(b)selectSim(allSims().find(s=>s.id===b.dataset.sid));
@@ -1513,6 +1536,7 @@ function usedParams(){const u=[];F.forEach(f=>f.on&&(f.params||[]).forEach(k=>u.
 function renderDesk(force){
   if(mode==='sim'){
     if(!force&&deskKey==='sim:'+(cur&&cur.id))return;deskKey='sim:'+(cur&&cur.id);
+    if(cur&&cur.story){storyDesk();return}
     $('#deskTitle').textContent='Result';$('#deskHint').textContent='Move a fader to change an input. The simulation follows.';
     if(!cur){chans.innerHTML='';return}
     tex($('#rtex'),cur.tex,cur.f);
@@ -1606,10 +1630,10 @@ let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add(
 /* ---------- transport and modes ---------- */
 const playB=$('#play'),scrub=$('#scrub'),tval=$('#tval'),status=$('#status'),simBtn=$('#simBtn');
 const ICON_PLAY='<svg width="18" height="20" viewBox="0 0 20 22"><path d="M3 2l15 9-15 9z" fill="currentColor"/></svg>',ICON_PAUSE='<svg width="16" height="18" viewBox="0 0 18 20"><rect x="2" y="1" width="5" height="18" rx="1.5" fill="currentColor"/><rect x="11" y="1" width="5" height="18" rx="1.5" fill="currentColor"/></svg>';
-function setStatus(){const live=mode==='sim'?simPlay:playing;status.classList.toggle('live',live);status.querySelector('span').textContent=mode==='sim'?(cur?cur.dim+'D simulation':'Simulation'):(live?'Playing':'Paused')}
-function setSimBtn(){simBtn.innerHTML=(simPlay?ICON_PAUSE+'Pause':ICON_PLAY+'Simulate');setStatus()}
+function setStatus(){const live=mode==='sim'?simPlay:playing;status.classList.toggle('live',live);status.querySelector('span').textContent=mode==='sim'?(cur?cur.story?'3D story':cur.dim+'D simulation':'Simulation'):(live?'Playing':'Paused')}
+function setSimBtn(){simBtn.innerHTML=(simPlay?ICON_PAUSE+'Pause':ICON_PLAY+(cur&&cur.story?'Play':'Simulate'));setStatus()}
 function setPlay(on){playing=on;playB.innerHTML=on?ICON_PAUSE:ICON_PLAY;playB.setAttribute('aria-label',on?'Pause':'Play');setStatus()}
-simBtn.addEventListener('click',()=>{simPlay=!simPlay;setSimBtn()});
+simBtn.addEventListener('click',()=>{simPlay=!simPlay;if(simPlay&&cur&&cur.story&&simT>=STORY_S)simT=0;setSimBtn()});
 $('#restart').addEventListener('click',()=>{simT=0;simPlay=true;setSimBtn()});
 playB.addEventListener('click',()=>{if(!playing&&t>=T-.01)t=0;setPlay(!playing)});
 scrub.addEventListener('input',()=>{t=+scrub.value});
@@ -1665,7 +1689,7 @@ function drawGraph(){
 
 let last=performance.now();
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const dt=Math.min(mode==='sim'&&cur&&cur.story?.5:.05,(now-last)/1000);last=now;
   if(W&&H){
     if(mode==='graph'){
       if(playing){t+=dt*speed;if(t>T){if(loop)t-=T;else{t=T;setPlay(false)}}}
@@ -1674,7 +1698,8 @@ function frame(now){
       ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);drawGraph();
     }else if(cur){
       if(simPlay)simT+=dt*speed;const r=simRes();
-      if(cur.dim===3)draw3(r);
+      if(cur.story)drawStory(now);
+      else if(cur.dim===3)draw3(r);
       else{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,.045)';
         for(let x=0;x<W;x+=36)ctx.fillRect(x,0,1,H);for(let y=0;y<H;y+=36)ctx.fillRect(0,y,W,1);
         ctx.fillStyle='rgba(255,255,255,.35)';let sd=7;for(let i=0;i<34;i++){sd=sd*16807%2147483647;const sx=sd%1000/1000*W;sd=sd*16807%2147483647;const sy=sd%1000/1000*H;ctx.fillRect(sx,sy,i%5?1.5:2.5,i%5?1.5:2.5)}
