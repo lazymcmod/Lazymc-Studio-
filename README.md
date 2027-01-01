@@ -52,6 +52,7 @@ inclinometers, accelerometers, strain gauges, gyroscopes, pressure sensors and p
 | **Graph** | Plots the output against any input, so you can see the shape of the relationship (linear, square law, inverse, exponential…). |
 | **Faders + number boxes** | Change any input by dragging or typing; the result updates instantly. |
 | **Typeset formulas** | Formulas are rendered with KaTeX, exactly as in a textbook. |
+| **Notes** | A page for each day with bold, italic, highlight, lists and checklists with tick marks, plus a to-do list, calendar, search and a button that copies the day as a plain-text update. Saved on your device only. |
 | **Make your own formula** | Type any formula (for example `E = 0.5*m*v^2`), name its inputs and units, and get a live graph. Saved on your PC. |
 | **Shelf filters** | Browse by class (9, 10, 11, 12) or by topic: 24 categories, and a formula can sit in more than one class. |
 | **Intro** | A short animated logo intro plays every time the app opens (Skip button, Esc, Enter or Space to skip). |
@@ -120,12 +121,12 @@ All versions work fully offline: math.js, KaTeX, three.js and the fonts are bund
 - Installs for the current Windows user only: no administrator rights needed. The files go to `%LOCALAPPDATA%\Programs\Lazymc Studio`.
 - Adds a Start menu shortcut and, if you choose, a desktop shortcut. Lazymc Studio appears in **Settings → Apps → Installed apps**, where you can uninstall it.
 - Uses the **Microsoft Edge WebView2 Runtime**, which is already part of Windows 11 and up-to-date Windows 10. If it is missing, the app offers the download page.
-- Your own formulas are stored in `%LOCALAPPDATA%\Lazymc Studio` and are kept when you uninstall, so a reinstall brings them back.
+- Your own formulas and notes are stored in `%LOCALAPPDATA%\Lazymc Studio` and are kept when you uninstall, so a reinstall brings them back.
 - Silent install for IT deployment: `"Lazymc-Studio-Windows-Setup.exe" /silent`. Silent uninstall: `"%LOCALAPPDATA%\Programs\Lazymc Studio\Uninstall.exe" /uninstall /silent`.
 
 ### Phones and tablets
 
-- **Android:** install the APK from the release (signed, so each new version installs over the old one and keeps your formulas), or use the web app below.
+- **Android:** install the APK from the release (signed, so each new version installs over the old one and keeps your formulas and notes), or use the web app below.
 - **iPhone and iPad:** Apple only allows apps from the App Store, so Lazymc Studio comes to iOS as a web app. Open [https://lazymcmod.github.io/Lazymc-Studio-/](https://lazymcmod.github.io/Lazymc-Studio-/) in **Safari**, tap **Share** and then **Add to Home Screen**. It gets its own icon, opens full screen without the browser bar, and works offline. The app shows this tip the first time you open it in Safari.
 - On a phone the layout stacks: the simulation on top, then the play controls, the result and faders, and the formula shelf. Labels in the drawings shrink to fit narrow screens.
 
@@ -206,6 +207,7 @@ The release stays a draft until every build has uploaded its file, then it is pu
 ```
 index.html            page layout and styles
 js/app.js             the app: formula library (SIMS), 2D/3D simulations, Graph mode, formula builder
+js/notes.js           the Notes panel: daily notes, checklists and to-do list
 js/story3d.js         shared by the 3D stories (three.js): glow, colours, touch controls, keeping it smooth on slow devices
 js/earth.js           the Earth story; js/earth-data.js holds its drawing code and captions
 js/hills.js           the mountains, rivers and valleys story; js/hills-data.js holds its drawing code, captions and camera

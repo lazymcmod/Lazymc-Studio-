@@ -1644,6 +1644,7 @@ $('#trace').addEventListener('click',e=>{trace=!trace;e.currentTarget.setAttribu
 function setMode(m){
   mode=m;$('#app').dataset.mode=m;document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   $('#newBtn').textContent=m==='sim'?'+ New formula':'+ New graph';openLib(false);openBuild(false);
+  if(m==='notes'){lazymcNotes.open();return} // js/notes.js; the simulation waits until you come back
   showLayers();renderDesk(true);setStatus();
 }
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
@@ -1697,7 +1698,7 @@ function frame(now){
       for(const k of usedParams()){const p=P[k];if(p.sw){p.v=Math.min(p.max,Math.max(p.min,p.base+(p.max-p.min)*.15*Math.sin(t*1.5)));syncCh(k)}}
       scrub.value=t;tval.textContent='t = '+fmt(t);
       ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);drawGraph();
-    }else if(cur){
+    }else if(mode==='sim'&&cur){
       if(simPlay)simT+=dt*speed;const r=simRes();
       if(cur.story)drawStory(now);
       else if(cur.dim===3)draw3(r);

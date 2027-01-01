@@ -23,6 +23,14 @@ The apps are not signed with paid developer certificates yet, so your system ask
 - **Android:** the app is not from the Play Store, so Android asks once to allow installs from your browser or file manager (**Install unknown apps**). If Play Protect asks, tap **Install anyway**.
 - **iPhone / iPad:** Apple only allows App Store apps, so Lazymc Studio comes to iOS as a web app. After **Add to Home Screen** it has its own icon, opens full screen and works offline.
 
+## New in 1.5
+
+- **Notes:** a new **Notes** button next to Simulate and Graph opens a daily notes panel, with one page per day that saves as you type.
+- **Formatting:** bold, italic, underline, strikethrough, highlight, headings, bullet and numbered lists, and checklists with tick marks (Ctrl+Enter ticks a line).
+- **To-do list** for each day: tick, edit, star or delete tasks, and bring unfinished ones from earlier days into today.
+- **Calendar and search** to find earlier days, and **Copy daily update** to paste the day's note and tasks into a message as plain text.
+- Notes stay on your device. They are not synced or backed up, so clearing the app's data deletes them.
+
 ## New in 1.4
 
 - **Mountains, rivers and valleys:** a second 3D story in six stages: two plates meet, mountains rise, rain makes streams and a river, the river cuts a V-shaped valley,

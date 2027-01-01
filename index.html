@@ -156,6 +156,64 @@ html,body{height:auto}
 }
 @media(max-width:480px){.brand h1 b{font-size:15px}.logo{width:40px;height:40px}.modes button{padding:0 10px}.tval{width:7.5ch}.search{width:150px}.status{display:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+/* ---- notes workspace ---- */
+.app:not([data-mode=notes]) .n-only,.app[data-mode=notes] :is(.g-only,.s-only,.mon,.desk,.tr,#newBtn){display:none!important}
+.app[data-mode=notes]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"bar" "notes"}
+.notes{grid-area:notes;display:grid;grid-template-columns:264px minmax(0,1fr) clamp(270px,27vw,370px);gap:10px;min-height:0}
+.npane{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.npane h2{font:500 14px/1.3 Michroma,sans-serif;margin:0}
+.nrow{display:flex;align-items:center;gap:6px}
+.nrow h2{flex:1}
+.ncal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.nwd{font-size:12px;color:var(--mute);padding:2px 0}
+.ncal button{position:relative;height:32px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;font-size:13px;color:var(--mute)}
+.ncal button:hover{border-color:#55555e}
+.ncal .has{color:var(--ink);font-weight:600}
+.ncal .has::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.ncal .now{border-color:#77777f;color:var(--ink)}
+.ncal button[aria-pressed=true]{background:var(--chrome);color:#0b0b0d;font-weight:600}
+.notes .search{width:100%}
+.ndays{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px;scrollbar-width:thin}
+.nday{flex:none;display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:8px 11px;font-size:13px}
+.nday:hover{border-color:#55555e}
+.nday[aria-pressed=true]{border-color:#e8e8ec}
+.nday em{font-style:normal;color:var(--mute)}
+.nday span{grid-column:1/-1;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntools{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--mon);border:1px solid var(--line);border-radius:12px}
+.ntools button{min-width:38px;height:36px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:var(--mute);font-size:15px}
+.ntools button:hover{background:var(--panel2);color:var(--ink)}
+.ntools button[aria-pressed=true]{background:var(--chrome);color:#0b0b0d}
+.ntools i.sep{width:1px;margin:6px 3px;background:var(--line)}
+.ned{flex:1;min-height:180px;overflow:auto;background:var(--mon);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:16px;line-height:1.6;overflow-wrap:anywhere;position:relative}
+.ned:focus{outline:none;border-color:#77777f}
+.ned.blank::before{content:attr(data-hint);position:absolute;color:var(--mute);pointer-events:none}
+.ned h3{font-size:20px;line-height:1.35;margin:10px 0 4px}
+.ned ul,.ned ol{margin:4px 0;padding-left:28px}
+.ned ul.ck{list-style:none;padding-left:0}
+.ned ul.ck>li{position:relative;padding-left:28px}
+.ned ul.ck>li::before{content:"";position:absolute;left:0;top:.28em;width:18px;height:18px;border:1.5px solid #77777f;border-radius:5px;display:grid;place-items:center;font:700 13px/1 system-ui,sans-serif;color:#0b0b0d;cursor:pointer}
+.ned ul.ck>li.done::before{content:"\2713";background:var(--chrome);border-color:#f4f4f6}
+.ned ul.ck>li.done{color:var(--mute);text-decoration:line-through}
+.nfoot{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.nfoot .bad{color:#ff9c8f}
+.nbar{height:6px;border-radius:99px;background:var(--mon);overflow:hidden;flex:none}
+.nbar i{display:block;height:100%;width:0;background:var(--chrome);transition:width .2s}
+.nadd{display:flex;gap:8px}
+.nadd input{flex:1;background:var(--mon);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px}
+.ntodos{list-style:none;margin:0;padding:2px;flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
+.ntodos li{flex:none;display:flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:4px 4px 4px 10px}
+.ntodos .high{border-color:#8f9098}
+.ntodos .ttext{flex:1;background:transparent;border:0;padding:6px;font-size:15px;border-radius:6px;text-overflow:ellipsis}
+.ntodos .done .ttext,.ntodos .moved{color:var(--mute)}
+.ntodos .done .ttext{text-decoration:line-through}
+.ntodos .moved{flex-wrap:wrap;border-style:dashed}
+.ntodos .moved small{padding-right:8px}
+.tick{width:24px;height:24px;flex:none;padding:0;border-radius:7px;border:1.5px solid #77777f;background:transparent;display:grid;place-items:center;color:transparent}
+.tick:hover{border-color:#fff}
+.tick[aria-checked=true]{background:var(--chrome);border-color:#f4f4f6;color:#0b0b0d}
+.star svg{fill:none}.star[aria-pressed=true]{color:#fff}.star[aria-pressed=true] svg{fill:currentColor}
+@media(max-width:1100px) and (min-width:821px){.notes{grid-template-columns:230px minmax(0,1fr) 260px}}
+@media(max-width:820px){.app[data-mode=notes]{grid-template-rows:none}.notes{grid-template-columns:minmax(0,1fr)}.nnote{order:-2}.ntask{order:-1}.ned{min-height:46svh}.ndays,.ntodos{max-height:50svh}}
 /* ---- intro ---- */
 #intro{position:fixed;inset:0;z-index:9999;background:#000;display:grid;place-items:center;transition:opacity .8s ease,visibility .8s}
 #intro.out{opacity:0;visibility:hidden;pointer-events:none}
@@ -183,10 +241,11 @@ body.intro-on{overflow:hidden}
       <h1 aria-label="Lazymc Studio"><b>LAZYMC</b><small>STUDIO</small></h1>
     </div>
     <div class="modes" role="group" aria-label="Workspace">
-      <button data-m="sim" aria-pressed="true">Simulate</button><button data-m="graph" aria-pressed="false">Graph</button>
+      <button data-m="sim" aria-pressed="true">Simulate</button><button data-m="graph" aria-pressed="false">Graph</button><button data-m="notes" aria-pressed="false">Notes</button>
     </div>
     <span class="sp"></span>
     <button class="btn g-only" id="libBtn" aria-expanded="false" aria-controls="lib">Library</button>
+    <button class="btn n-only" id="nCopy">Copy daily update</button>
     <button class="btn pri" id="newBtn">+ New formula</button>
     <div class="toast" id="toast" role="status"></div>
     <section class="lib" id="lib" hidden aria-label="Graph library">
@@ -250,6 +309,41 @@ body.intro-on{overflow:hidden}
     <div class="cards" id="cards"></div>
   </section>
   <section class="reel g-only" id="reel" aria-label="Graph formulas"></section>
+  <section class="notes n-only" id="notes" aria-label="Daily notes">
+    <aside class="npane" aria-label="Days">
+      <div class="nrow"><h2 id="nMonth"></h2><button class="ico" id="nPrevM" aria-label="Previous month">&#8249;</button><button class="ico" id="nNextM" aria-label="Next month">&#8250;</button></div>
+      <div class="ncal" id="nCal"></div>
+      <input class="search" id="nSearch" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
+      <div class="ndays" id="nDays"></div>
+    </aside>
+    <section class="npane nnote" aria-label="Note">
+      <div class="nrow"><h2 id="nDate"></h2><button class="tog" id="nToday" hidden>Today</button><button class="ico" id="nPrev" aria-label="Previous day">&#8249;</button><button class="ico" id="nNext" aria-label="Next day">&#8250;</button></div>
+      <div class="ntools" id="nTools" role="toolbar" aria-label="Formatting">
+        <button data-act="bold" aria-pressed="false" aria-label="Bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button data-act="italic" aria-pressed="false" aria-label="Italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button data-act="underline" aria-pressed="false" aria-label="Underline" title="Underline (Ctrl+U)"><u>U</u></button>
+        <button data-act="strike" aria-pressed="false" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button>
+        <button data-act="mark" aria-pressed="false" title="Highlight">Highlight</button>
+        <i class="sep"></i>
+        <button data-act="head" aria-pressed="false" title="Heading">Heading</button>
+        <button data-act="check" aria-pressed="false" title="Checklist with tick marks (Ctrl+Enter ticks a line)">&#10003; Checklist</button>
+        <button data-act="ul" aria-pressed="false" title="Bullet list">&#8226; List</button>
+        <button data-act="ol" aria-pressed="false" title="Numbered list">1. List</button>
+        <i class="sep"></i>
+        <button data-act="undo" aria-label="Undo" title="Undo (Ctrl+Z)">&#8630;</button>
+        <button data-act="redo" aria-label="Redo" title="Redo (Ctrl+Y)">&#8631;</button>
+      </div>
+      <div class="ned" id="nEd" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Daily note" data-hint="What did you work on today?"></div>
+      <div class="nfoot"><span id="nSaved" role="status"></span><span id="nWords"></span></div>
+    </section>
+    <aside class="npane ntask" aria-label="To-do list">
+      <div class="nrow"><h2>To-do</h2><span class="hint" id="nProg"></span></div>
+      <div class="nbar"><i id="nBar"></i></div>
+      <form class="nadd" id="nAdd"><input id="nTask" placeholder="Add a task" aria-label="Add a task" maxlength="300" autocomplete="off"><button class="btn pri">Add</button></form>
+      <button class="tog" id="nCarry" hidden></button>
+      <ul class="ntodos" id="nTodos"></ul>
+    </aside>
+  </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.2/lib/browser/math.js"></script>
@@ -260,6 +354,7 @@ body.intro-on{overflow:hidden}
 <script src="js/earth.js"></script>
 <script src="js/hills-data.js"></script>
 <script src="js/hills.js"></script>
+<script src="js/notes.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
