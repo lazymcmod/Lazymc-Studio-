@@ -53,9 +53,10 @@ inclinometers, accelerometers, strain gauges, gyroscopes, pressure sensors and p
 | **Faders + number boxes** | Change any input by dragging or typing; the result updates instantly. |
 | **Typeset formulas** | Formulas are rendered with KaTeX, exactly as in a textbook. |
 | **Notes** | A page for each day with bold, italic, highlight, lists and checklists with tick marks, plus a to-do list, calendar, search and a button that copies the day as a plain-text update. Saved on your device only. |
+| **Draw** | An endless board for explaining an idea: smooth pen, highlighter, shapes, arrows, text and a fading laser pointer, with touchpad and touch gestures. Keep several boards and save or copy any of them as a picture. Saved on your device only. |
 | **Make your own formula** | Type any formula (for example `E = 0.5*m*v^2`), name its inputs and units, and get a live graph. Saved on your PC. |
 | **Shelf filters** | Browse by class (9, 10, 11, 12) or by topic: 24 categories, and a formula can sit in more than one class. |
-| **Intro** | A short animated logo intro plays every time the app opens (Skip button, Esc, Enter or Space to skip). |
+| **Quick start** | The logo fades in for about a second when the app opens; any key or click skips it. |
 | **Black and silver chrome theme** | Matches the Lazymc logo. |
 | **Safe expression engine** | Formulas are parsed with math.js and compiled to plain functions; no `eval`, so user formulas cannot run code. |
 
@@ -111,7 +112,6 @@ All versions work fully offline: math.js, KaTeX, three.js and the fonts are bund
 > - **Windows:** SmartScreen may say *"Windows protected your PC"*. Click **More info → Run anyway**.
 > - **macOS:** right-click the app in Applications and choose **Open**, or click **Open Anyway** in **System Settings → Privacy & Security**.
 >   If macOS says the app *"is damaged"*, run `xattr -cr "/Applications/Lazymc Studio.app"` in Terminal and open it again.
-> - **Linux:** the intro video needs GStreamer's H.264 support. The AppImage includes it and the `.deb` installs it. On Fedora, install `gstreamer1-libav` from RPM Fusion.
 > - **Android:** the app is not from the Play Store, so Android asks you to allow installs from your browser or file manager once (**Settings → Install unknown apps**). Play Protect may ask you to confirm: tap **Install anyway**.
 
 ### Windows details
@@ -121,12 +121,12 @@ All versions work fully offline: math.js, KaTeX, three.js and the fonts are bund
 - Installs for the current Windows user only: no administrator rights needed. The files go to `%LOCALAPPDATA%\Programs\Lazymc Studio`.
 - Adds a Start menu shortcut and, if you choose, a desktop shortcut. Lazymc Studio appears in **Settings → Apps → Installed apps**, where you can uninstall it.
 - Uses the **Microsoft Edge WebView2 Runtime**, which is already part of Windows 11 and up-to-date Windows 10. If it is missing, the app offers the download page.
-- Your own formulas and notes are stored in `%LOCALAPPDATA%\Lazymc Studio` and are kept when you uninstall, so a reinstall brings them back.
+- Your own formulas, notes and drawings are stored in `%LOCALAPPDATA%\Lazymc Studio` and are kept when you uninstall, so a reinstall brings them back.
 - Silent install for IT deployment: `"Lazymc-Studio-Windows-Setup.exe" /silent`. Silent uninstall: `"%LOCALAPPDATA%\Programs\Lazymc Studio\Uninstall.exe" /uninstall /silent`.
 
 ### Phones and tablets
 
-- **Android:** install the APK from the release (signed, so each new version installs over the old one and keeps your formulas and notes), or use the web app below.
+- **Android:** install the APK from the release (signed, so each new version installs over the old one and keeps your formulas, notes and drawings), or use the web app below.
 - **iPhone and iPad:** Apple only allows apps from the App Store, so Lazymc Studio comes to iOS as a web app. Open [https://lazymcmod.github.io/Lazymc-Studio-/](https://lazymcmod.github.io/Lazymc-Studio-/) in **Safari**, tap **Share** and then **Add to Home Screen**. It gets its own icon, opens full screen without the browser bar, and works offline. The app shows this tip the first time you open it in Safari.
 - On a phone the layout stacks: the simulation on top, then the play controls, the result and faders, and the formula shelf. Labels in the drawings shrink to fit narrow screens.
 
@@ -176,16 +176,15 @@ Lazymc Studio Setup.exe  (.NET Framework 4.8, WinForms)
 
 - **App window:** a WinForms window hosting **WebView2**, the Edge engine. It is built for .NET Framework 4.8, which ships with Windows, so no extra runtime is needed.
 - **Private host name:** the `app` folder is mapped to `https://studio.lazymc.internal/`, so the page runs with normal web security rather than `file://`. Links to other websites open in your default browser, never inside the app.
-- **Intro sound:** WebView2 starts with an autoplay policy that lets the intro play with sound without a click first.
 - **Installer:** a small WinForms program in the same black-and-silver style. It closes a running copy of the app, unpacks the payload, copies itself as `Uninstall.exe`, creates the shortcuts and registers the app under `HKCU\…\Uninstall\LazymcStudio`.
 
 ### macOS and Linux
 
-[`src-tauri/`](src-tauri) is a small [Tauri 2](https://tauri.app) app: a Rust program that opens one window on the system's own web engine (WebKit on macOS, WebKitGTK on Linux) and shows the same offline copy of the page. The `.dmg` is a universal build for Apple Silicon and Intel Macs, ad-hoc signed. The AppImage bundles GStreamer so the intro video plays on any distribution.
+[`src-tauri/`](src-tauri) is a small [Tauri 2](https://tauri.app) app: a Rust program that opens one window on the system's own web engine (WebKit on macOS, WebKitGTK on Linux) and shows the same offline copy of the page. The `.dmg` is a universal build for Apple Silicon and Intel Macs, ad-hoc signed.
 
 ### Android
 
-The same Tauri app builds for Android: [`.github/workflows/android.yml`](.github/workflows/android.yml) generates the Android project, puts in [`src-tauri/android/MainActivity.kt`](src-tauri/android/MainActivity.kt) (keeps the page clear of the status bar and lets the intro play on its own), and builds one APK for ARM phones and x86_64 devices. It is signed with the project's release key, which GitHub keeps as four repository secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`); every version must use the same key, or phones refuse the update.
+The same Tauri app builds for Android: [`.github/workflows/android.yml`](.github/workflows/android.yml) generates the Android project, puts in [`src-tauri/android/MainActivity.kt`](src-tauri/android/MainActivity.kt) (keeps the page clear of the status bar), and builds one APK for ARM phones and x86_64 devices. It is signed with the project's release key, which GitHub keeps as four repository secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`); every version must use the same key, or phones refuse the update.
 
 ### Web app (iPhone, iPad and browsers)
 
@@ -208,13 +207,13 @@ The release stays a draft until every build has uploaded its file, then it is pu
 index.html            page layout and styles
 js/app.js             the app: formula library (SIMS), 2D/3D simulations, Graph mode, formula builder
 js/notes.js           the Notes panel: daily notes, checklists and to-do list
+js/draw.js            the Draw board; js/freehand.js is perfect-freehand, which shapes the ink
 js/story3d.js         shared by the 3D stories (three.js): glow, colours, touch controls, keeping it smooth on slow devices
 js/earth.js           the Earth story; js/earth-data.js holds its drawing code and captions
 js/hills.js           the mountains, rivers and valleys story; js/hills-data.js holds its drawing code, captions and camera
 earth/                maps for both 3D stories (hills-*.webp: 64 moments of the land)
-js/intro.js           intro video overlay
+js/intro.js           the logo that fades in at start
 logo.webp             logo (header, favicon, installer)
-intro.mp4             10-second intro video
 desktop/
   build.ps1           one-step build of the Windows installer (-WebOnly: just the offline page)
   build_app.py        makes the offline copy of the page
@@ -263,6 +262,7 @@ Rebuild the installer afterwards to ship the change in the desktop app.
 
 - [math.js](https://mathjs.org): formula parsing (Apache-2.0)
 - [KaTeX](https://katex.org): formula typesetting (MIT)
+- [perfect-freehand](https://github.com/steveruizok/perfect-freehand): smooth ink in Draw (MIT)
 - [three.js](https://threejs.org) r128: 3D scenes (MIT)
 - [IBM Plex Sans](https://github.com/IBM/plex), [JetBrains Mono](https://www.jetbrains.com/lp/mono/), [Michroma](https://fonts.google.com/specimen/Michroma): fonts (SIL Open Font License)
 - [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) and .NET Framework 4.8: Windows app

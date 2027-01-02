@@ -1,6 +1,6 @@
 """Assemble the offline copy of Lazymc Studio in desktop/build/app (run by build.ps1).
 
-Takes the repo's index.html, js/, earth/, logo.webp, intro.mp4 and the npm packages in build/dl/,
+Takes the repo's index.html, js/, earth/, logo.webp and the npm packages in build/dl/,
 points every CDN link at a local vendor/ folder, and downloads the woff2 font
 files listed in build/dl/fonts.css (latin + latin-ext only).
 
@@ -75,7 +75,7 @@ for a, b in (('</head>', pwa_head), ('</body>', '<script src="pwa.js"></script>\
 left = re.findall(r'https?://[^"\' )]+', s)
 assert not [u for u in left if 'googleapis' in u or 'jsdelivr' in u or 'cloudflare' in u or 'gstatic' in u], left
 open(os.path.join(APP, 'index.html'), 'w', encoding='utf-8').write(s)
-for f in ('logo.webp', 'intro.mp4'):
+for f in ('logo.webp',):
     shutil.copy(os.path.join(ROOT, f), os.path.join(APP, f))
 for d in ('js', 'earth'):  # earth/: the maps of the 3D stories
     shutil.copytree(os.path.join(ROOT, d), os.path.join(APP, d))

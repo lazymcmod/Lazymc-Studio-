@@ -19,9 +19,17 @@ The apps are not signed with paid developer certificates yet, so your system ask
 
 - **Windows:** if SmartScreen says *"Windows protected your PC"*, click **More info → Run anyway**.
 - **macOS:** right-click **Lazymc Studio** in Applications and choose **Open**, then **Open** again. Alternatively, go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app *"is damaged"*, run `xattr -cr "/Applications/Lazymc Studio.app"` in Terminal and open it again.
-- **Linux:** the intro video needs GStreamer's H.264 support. The AppImage includes it and the `.deb` installs it. On Fedora, install `gstreamer1-libav` from RPM Fusion. Everything else works without it.
 - **Android:** the app is not from the Play Store, so Android asks once to allow installs from your browser or file manager (**Install unknown apps**). If Play Protect asks, tap **Install anyway**.
 - **iPhone / iPad:** Apple only allows App Store apps, so Lazymc Studio comes to iOS as a web app. After **Add to Home Screen** it has its own icon, opens full screen and works offline.
+
+## New in 1.6
+
+- **Draw:** a new **Draw** button after Notes opens an endless board for explaining an idea, with a smooth pen, highlighter, eraser, lines, arrows, rectangles, ellipses and text.
+- **Laser pointer:** a red dot and trail that fades away, for pointing while you talk.
+- **Touchpad, mouse, pen and touch:** two fingers move the board and a pinch zooms. Turn on **Touchpad** to draw without holding the button: click to start, click again to stop.
+- **Boards:** keep one for each idea. They save as you draw, and **Save picture** or **Copy picture** turns a board into an image.
+- Boards stay on your device. They are not synced or backed up, so clearing the app's data deletes them.
+- **Quicker start:** the 10-second intro video is gone. The logo fades in for about a second, with no sound, and any key or click skips it.
 
 ## New in 1.5
 
@@ -73,4 +81,4 @@ The apps are not signed with paid developer certificates yet, so your system ask
 - **Simulate:** every formula has an animated 2D drawing or 3D scene, with pause, restart and speed control.
 - **Graph:** plot and animate several equations at once.
 - **Make your own formula:** type any formula, for example `E = 0.5*m*v^2`, and get a live graph. It's saved on your computer.
-- **Intro:** an animated logo intro plays every time the app opens. Press Skip, Esc, Enter or Space to skip it.
+- **Notes and Draw:** a daily notes page with a to-do list, and a board for explaining ideas.

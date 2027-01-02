@@ -1644,6 +1644,8 @@ $('#trace').addEventListener('click',e=>{trace=!trace;e.currentTarget.setAttribu
 function setMode(m){
   mode=m;$('#app').dataset.mode=m;document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   $('#newBtn').textContent=m==='sim'?'+ New formula':'+ New graph';openLib(false);openBuild(false);
+  if(m!=='draw')lazymcDraw.close();
+  if(m==='draw'){lazymcDraw.open();return} // js/draw.js
   if(m==='notes'){lazymcNotes.open();return} // js/notes.js; the simulation waits until you come back
   showLayers();renderDesk(true);setStatus();
 }
